@@ -54,10 +54,36 @@ Navegue entre os workspaces digitando o comando;
 Escolha o workspace criado conforme os resultados. Utilize o comando abaixo para selecionar o workspace desejado.
 <pre><code>terraform workspace select <workspace></code></pre>
 
-5 - Após a criação da zona DNS, copie os registros tipo CN e cole no seu provedor onde adquiriu seu domínio. 
-Espere a propagaçao e teste a resoluçao de nomes de um registro qualquer.
+5 - Acesso a aplicação.
+a aplicaçao backend e frontend podem ser acessada apos a disponibilização do cluster de ECS é:
 
-**Para os passos abaixo, somente se for criar novos ambientes.**
+Frontend
+<pre><code>
+clima.good.tec.br:3001 
+ou
+appfront.good.tec.br
+ou
+loadbalance do cluster ECS.
+</code></pre>
+
+Backend
+<pre><code>
+clima.good.tec.br:3000 
+ou
+appback.good.tec.br
+ou
+loadbalance do cluster ECS.
+</code></pre>
+
+Obs: Essa aplicação acessa uma api do site clima tempo que é gratuita e tem um limite de requisicoes diarias.
+Caso as requisiçoes passe de 300 acessos diarios, teremos que esperar pelo proximo dia e apresentará esse erro:
+Acesso aaplicação de frontend
+<img width="261" alt="image" src="https://github.com/user-attachments/assets/3e5c0c9f-97fb-41cc-8e42-b43c73395cde">
+
+Acesso aaplicação de backend
+<img width="133" alt="image" src="https://github.com/user-attachments/assets/e63d59f7-a0b4-4fa5-a1b0-0cbf94ac9de3">
+
+Caso aconteça. favor entrar em contato para redirecionarmos um novo container com nova key de acesso.
 
 para criação de novos clusters, alterar as seguintes variaveis nos arquivos tfvars e apos o push das imagens docker, apontar pra imagem correta.
 Essa configuração ajuda tambem no cenario de CI/CD. Segue as linhas:
@@ -68,7 +94,19 @@ health_check_path    = "/"
 app_image            = "nginx:latest"
 </code></pre>
 
+A aplicaçao esta configurada para receber acesso apenas do frontend.
+Caso queira acessar para testes crie um security group com seu ip local ou seguimento para testes:
+caso queira alterar no terraform, altere o seguinte arquivo em modules/ecs-fargate/security.tf com as seguintes linhas e cole o comando apartir da linha 27. segue:
+<pre><code>
+ingress {
+    protocol    = "tcp"
+    from_port   = 3000
+    to_port     = 3000
+    cidr_blocks = ["<Seu_IP"]
+}
+</code></pre>
 
+**Para os passos abaixo, somente se for criar novos ambientes.**
 
 6 - Configurando o terraform, criando workspaces
 
